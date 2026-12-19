@@ -1,0 +1,77 @@
+diff --git a/src/vs/editor/common/config/editorOptions.ts b/src/vs/editor/common/config/editorOptions.ts
+index 9777f6decce6cd2fc185271b0f15695fd40697eb..3e00c22aee64c6c00170317e6163800867f5f5ab 100644
+--- a/src/vs/editor/common/config/editorOptions.ts
++++ b/src/vs/editor/common/config/editorOptions.ts
+@@ -5211,6 +5211,10 @@ export interface ISuggestOptions {
+ 	 * was typed, and keep them open when it deletes back to a trigger character. Defaults to false.
+ 	 */
+ 	reopenOnDelete?: boolean;
++	/**
++	 * Characters of a word that must be typed before suggestions show up as you type. Defaults to 0 (no minimum).
++	 */
++	minWordLength?: number;
+ 	/**
+ 	 * Enable or disable icons in suggestions. Defaults to true.
+ 	 */
+@@ -5371,6 +5375,7 @@ class EditorSuggest extends BaseEditorOption<EditorOption.suggest, ISuggestOptio
+ 			shareSuggestSelections: false,
+ 			selectionMode: 'always',
+ 			reopenOnDelete: false,
++			minWordLength: 0,
+ 			showIcons: true,
+ 			showStatusBar: false,
+ 			preview: false,
+@@ -5458,6 +5463,13 @@ class EditorSuggest extends BaseEditorOption<EditorOption.suggest, ISuggestOptio
+ 					tags: ['advanced'],
+ 					description: nls.localize('suggest.reopenOnDelete', "Controls whether Backspace shows suggestions again after they closed because nothing matched what was typed, and keeps them open when it deletes back to a trigger character.")
+ 				},
++				'editor.suggest.minWordLength': {
++					type: 'integer',
++					default: defaults.minWordLength,
++					minimum: 0,
++					maximum: 100,
++					markdownDescription: nls.localize('suggest.minWordLength', "Controls how many characters of a word must be typed before suggestions show up as you type ({0}). `0` shows them from the first character. Suggestions invoked with `Ctrl+Space` or opened by a trigger character such as `.` are not affected.", '`#editor.quickSuggestions#`')
++				},
+ 				'editor.suggest.showIcons': {
+ 					type: 'boolean',
+ 					default: defaults.showIcons,
+@@ -5649,6 +5661,7 @@ class EditorSuggest extends BaseEditorOption<EditorOption.suggest, ISuggestOptio
+ 			shareSuggestSelections: boolean(input.shareSuggestSelections, this.defaultValue.shareSuggestSelections),
+ 			selectionMode: stringSet(input.selectionMode, this.defaultValue.selectionMode, ['always', 'never', 'whenQuickSuggestion', 'whenTriggerCharacter']),
+ 			reopenOnDelete: boolean(input.reopenOnDelete, this.defaultValue.reopenOnDelete),
++			minWordLength: EditorIntOption.clampedInt(input.minWordLength, this.defaultValue.minWordLength, 0, 100),
+ 			showIcons: boolean(input.showIcons, this.defaultValue.showIcons),
+ 			showStatusBar: boolean(input.showStatusBar, this.defaultValue.showStatusBar),
+ 			preview: boolean(input.preview, this.defaultValue.preview),
+diff --git a/src/vs/editor/contrib/suggest/browser/suggestModel.ts b/src/vs/editor/contrib/suggest/browser/suggestModel.ts
+index faaa38aaff93436b30229b3c4813d3158e3eea68..c3cfad2db4937949e4cc9f58e72746cc2e2f8415 100644
+--- a/src/vs/editor/contrib/suggest/browser/suggestModel.ts
++++ b/src/vs/editor/contrib/suggest/browser/suggestModel.ts
+@@ -487,6 +487,12 @@ export class SuggestModel implements IDisposable {
+ 			}
+ 			const model = this._editor.getModel();
+ 			const pos = this._editor.getPosition();
++			// not before the word being typed is long enough (editor.suggest.minWordLength); every
++			// further character typed comes back here, so the suggestions show once it is
++			const minWordLength = this._editor.getOption(EditorOption.suggest).minWordLength;
++			if (minWordLength > 0 && model.getWordUntilPosition(pos).word.length < minWordLength) {
++				return;
++			}
+ 			// validate enabled now
+ 			const config = this._editor.getOption(EditorOption.quickSuggestions);
+ 			if (QuickSuggestionsOptions.isAllOff(config)) {
+diff --git a/src/vs/monaco.d.ts b/src/vs/monaco.d.ts
+index ac688716a79c265b38ef919d87837dde76182bc4..7bddef7e1da1f9faf1a38ef499e8c4d3dc6cddfd 100644
+--- a/src/vs/monaco.d.ts
++++ b/src/vs/monaco.d.ts
+@@ -4929,6 +4929,10 @@ declare namespace monaco.editor {
+ 		 * was typed, and keep them open when it deletes back to a trigger character. Defaults to false.
+ 		 */
+ 		reopenOnDelete?: boolean;
++		/**
++		 * Characters of a word that must be typed before suggestions show up as you type. Defaults to 0 (no minimum).
++		 */
++		minWordLength?: number;
+ 		/**
+ 		 * Enable or disable icons in suggestions. Defaults to true.
+ 		 */

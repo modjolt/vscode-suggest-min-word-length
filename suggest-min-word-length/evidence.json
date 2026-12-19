@@ -1,0 +1,16 @@
+{
+  "note": "Selected by the author for this page. A selection is not an approval: publishing needs the person's own approval of the exact plan, in their own terminal.",
+  "approved": [
+    {
+      "file": "evidence/suggest-min-word-length.png",
+      "alt": "VS Code with words.txt on the left and the workspace settings.json on the right, which sets editor.suggest.minWordLength to 3. On a new line of words.txt alp has been typed and the suggestion list sho",
+      "approved": true,
+      "size": 37936,
+      "sha256": "1486b820ebd8566d01548e96c046d6ad51fbac8efa9d3f3b5aa4f0264c2627ac",
+      "record": {
+        "content": "a0fb5336b7461fe5fdadac27ee573598c28d86f2a8f0c0e4969f6b291a5e45b8",
+        "date": "2026-12-19"
+      }
+    }
+  ]
+}
